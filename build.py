@@ -347,7 +347,7 @@ SERVICES = [
      "Augmented reality and spatial apps that place real-time data in the room around you — from Oracle's Connected Hub on Apple Vision Pro to location-based storytelling and projection games that draw a crowd.",
      "Oracle · StEVie · Sustainaball"),
     ("Events & Community Outreach",
-     "We show up with headsets, staff, and experiences that create lines around the booth — career fests, school days, museums, and community events.",
+     "We show up with headsets, staff, and experiences that create lines around the booth — career fests, school days, and community events.",
      "Ameren Shawnee · Career Fests · MOSAC"),
 ]
 
@@ -931,7 +931,7 @@ chips.forEach(function(x){{x.addEventListener('click',function(){{sel(x.dataset.
 var h=(location.hash||'').replace('#','');
 sel(['twins','games','training','education','films'].indexOf(h)>=0?h:'all');
 }})()</script>"""
-    return shell("XR Projects for Utilities & Museums | Froliq", body, "work", inline,
+    return shell("XR Projects for Utilities & Communities | Froliq", body, "work", inline,
                  desc="Digital twins, VR facility tours, training sims, and energy-education games built with the Smithsonian, Oracle, Exelon, SMUD, Vistra, and more.",
                  path="work")
 
