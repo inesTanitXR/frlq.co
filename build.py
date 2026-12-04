@@ -680,7 +680,7 @@ NAV_ITEMS = [("work", "Work"), ("services", "Services"), ("membership", "Members
              ("team", "Team"), ("news", "News"), ("about", "About"), ("contact", "Contact")]
 
 DEFAULT_DESC = ("Froliq is an Austin XR and spatial computing studio building digital twins, VR safety training, 3D scanning, "
-                "and educational AR/VR games for utilities, museums, and communities.")
+                "and educational AR/VR games for utilities and communities.")
 OG_IMAGE = f"{SITE_URL}/assets/og.png"
 
 ORG_LD = json.dumps({
@@ -863,7 +863,7 @@ def page_index(inline):
     <div>
       <p class="eyebrow">XR &amp; Spatial Technologies · Austin, TX</p>
       <h1>Step inside the <span class="grad-text">future of energy</span>.</h1>
-      <p class="lede">Froliq builds spatial computing experiences — digital twins, immersive training, and educational XR games — for utilities, museums, and communities, turning the most complex systems into places anyone can walk through.</p>
+      <p class="lede">Froliq builds spatial computing experiences — digital twins, immersive training, and educational XR games — for utilities and communities, turning the most complex systems into places anyone can walk through.</p>
       <div class="hero-cta">
         <a class="btn btn-grad" href="{contact_href(inline)}">Request a demo</a>
         <a class="btn btn-ghost" href="{href('work', inline)}">See the work</a>
