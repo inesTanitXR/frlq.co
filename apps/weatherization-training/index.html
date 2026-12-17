@@ -56,14 +56,57 @@
         updateBannerVisibility();
       }
 
+      /* webgl-native-gzip */
+      (function () {
+        if (!window.fetch || !window.DecompressionStream) return;
+        var orig = window.fetch;
+        var got = 0;
+        var planned = 0;
+        function paint() {
+          var bar = document.querySelector("#unity-progress-bar-full");
+          if (!bar || !planned) return;
+          bar.style.width = Math.min(90, Math.round(90 * got / planned)) + "%";
+        }
+        function concat(chunks, total) {
+          var out = new Uint8Array(total);
+          var offset = 0;
+          for (var i = 0; i < chunks.length; i++) {
+            out.set(chunks[i], offset);
+            offset += chunks[i].length;
+          }
+          return out;
+        }
+        window.fetch = function (input, init) {
+          var url = typeof input === "string" ? input : (input && input.url) || "";
+          var big = url.indexOf("WebGL-opt.wasm") !== -1 || url.indexOf("WebGL-opt.data") !== -1;
+          if (!big) return orig(input, init);
+          return orig(input, init).then(function (response) {
+            var length = parseInt(response.headers.get("Content-Length") || "0", 10);
+            if (length) planned += length;
+            return response.arrayBuffer().then(function (buf) {
+              got += buf.byteLength;
+              paint();
+              var raw = new Uint8Array(buf);
+              var type = url.indexOf(".wasm") !== -1 ? "application/wasm" : "application/octet-stream";
+              window.__gzDebug = { n: raw.length, b0: raw[0], b1: raw[1] };
+              if (raw.length >= 2 && raw[0] === 0x1f && raw[1] === 0x8b) {
+                return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer().then(function (unzipped) {
+                  window.__gzDebug.out = unzipped.byteLength;
+                  return new Response(unzipped, { status: 200, headers: { "Content-Type": type } });
+                });
+              }
+              return new Response(raw, { status: 200, headers: { "Content-Type": type } });
+            });
+          });
+        };
+      })();
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL.loader.js";
+      var loaderUrl = buildUrl + "/WebGL-opt.loader.js";
       var config = {
         arguments: [],
-        dataUrl: "",  // filled in below from the split data pieces
-        frameworkUrl: buildUrl + "/WebGL.framework.js",
-        codeUrl: buildUrl + "/WebGL.wasm",
-        cacheControl: function () { return "no-store"; },
+        dataUrl: buildUrl + "/WebGL-opt.data",
+        frameworkUrl: buildUrl + "/WebGL-opt.framework.js",
+        codeUrl: buildUrl + "/WebGL-opt.wasm",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "creativecodetech",
         productName: "weatherization",
@@ -95,42 +138,11 @@
 
       loadingBar.style.display = "block";
 
-      // Hosted on frlq.co (GitHub Pages): files there must stay under 100 MB and can't be served
-      // pre-compressed, so the build is stored uncompressed and the data file is split into pieces.
-      // The pieces are downloaded here, joined in the browser, and handed to Unity as one file.
-      var DATA_PARTS = ["WebGL.data.part-a", "WebGL.data.part-b", "WebGL.data.part-c"];
-      var DATA_BYTES = 223718871;
-
-      function downloadData() {
-        var received = 0;
-        return Promise.all(DATA_PARTS.map(function (name) {
-          return fetch(buildUrl + "/" + name).then(function (res) {
-            if (!res.ok) throw new Error("Could not download " + name + " (" + res.status + ")");
-            var reader = res.body.getReader(), chunks = [];
-            function pump() {
-              return reader.read().then(function (r) {
-                if (r.done) return new Blob(chunks);
-                chunks.push(r.value);
-                received += r.value.length;
-                progressBarFull.style.width = (80 * received / DATA_BYTES) + "%";
-                return pump();
-              });
-            }
-            return pump();
-          });
-        })).then(function (blobs) {
-          return URL.createObjectURL(new Blob(blobs, { type: "application/octet-stream" }));
-        });
-      }
-
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
-        downloadData().then(function (dataUrl) {
-          config.dataUrl = dataUrl;
-          return createUnityInstance(canvas, config, (progress) => {
-            progressBarFull.style.width = (80 + 20 * progress) + "%";
-          });
+        createUnityInstance(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
         }).then((unityInstance) => {
           loadingBar.style.display = "none";
         }).catch((message) => {
