@@ -1010,6 +1010,7 @@ def page_news(inline):
   <p class="eyebrow">News &amp; events</p>
   <h1>Fresh from the field.</h1>
   <p class="sub">Launches, partnerships, and the events where Froliq showed up with headsets.</p>
+  <p class="sec-foot"><a class="arrow-lnk" href="{href('year-2026', inline)}">Our 2026, month by month →</a></p>
 </div></header>
 <section style="padding-top:34px"><div class="wrap"><div class="news-grid">{cards}</div></div></section>"""
     return shell("News & Events | Froliq", body, "news", inline,
@@ -1204,12 +1205,740 @@ def page_project(p, inline):
 
 # ---------------------------------------------------------------- build
 
+# ---------------------------------------------------------------- Our 2026 (year in review)
+# Sourced from Jason's and Froliq's public LinkedIn posts. Months are approximate
+# (LinkedIn shows relative dates). "st" = US state, used for the counter.
+Y26 = [
+    ("01", "January", ("featured", "vistra.jpg", "Vistra digital twin tour"), [
+        dict(t="First in-person demo at Vistra HQ", where="Dallas, TX", w="Vistra Corp.", st="TX", ev=True,
+             d="A session with one of our newest partners. Mark, Ines and Kelly walked Vistra's team through the work in headset."),
+        dict(t="Texas School for the Deaf, on film", where="Austin, TX", w="Austin Energy EVs for Schools · E4 Youth", st="TX",
+             d="The recap video of our EVs for Schools workshop with middle schoolers at Texas School for the Deaf came out, shot by E4 Youth."),
+    ]),
+    ("02", "February", None, [
+        dict(t="Austin Youth Career Fest", where="Austin, TX", w="Austin Energy · E4 Youth", st="TX", ev=True,
+             d="An immersive lab where students tried out career paths across the utility sector."),
+        dict(t="Hands-On Renewable Energy Workshop", where="Austin, TX", w="EcoRise · Austin ISD", st="TX", ev=True,
+             d="Austin ISD teachers got hands-on with immersive learning for clean energy careers."),
+        dict(t="Texas Green Careers Academy grant", where="Texas", w="EcoRise · Austin Energy · Groundswell", st="TX",
+             d="EcoRise won a two-year grant from the Gulf Research Program of the National Academies. Froliq is on the team, helping reach 12,000 students in Central Texas, Galveston and the Rio Grande Valley."),
+        dict(t="AESP Annual", where="San Diego, CA", w="AESP", st="CA", ev=True,
+             d="Demos on the show floor all week, and Mark brought the beach to the booth."),
+        dict(t="CIAA Tech Summit", where="Baltimore, MD", w="BGE", st="MD", ev=True,
+             d="A VR activation with BGE showing students where careers in energy can take them."),
+        dict(t="Dalkia comes to Austin", where="Austin, TX", w="Dalkia", st="TX",
+             d="A new partnership kicked off with a visit to the studio."),
+    ]),
+    ("03", "March", None, [
+        dict(t="Back at Texas School for the Deaf", where="Austin, TX", w="Austin Energy EVs for Schools", st="TX", ev=True,
+             d="Our second visit, this time with the high schoolers: EV demos outside, an EV driving simulation and floor soccer inside, and a very bright group of students."),
+        dict(t="Pathways to Professions Career Expo", where="Romeoville, IL", w="ComEd", st="IL", ev=True,
+             d="Utility career simulations for students with ComEd's workforce development team."),
+        dict(t="Girl Scouts patch program day", where="San Antonio, TX", w="CPS Energy · E4 Youth", st="TX", ev=True,
+             d="Environmental awareness and energy conservation with the Girl Scouts of Southwest Texas."),
+        dict(t="Overton Elementary STEM day", where="Austin, TX", w="Austin Energy EVs for Schools", st="TX", ev=True,
+             d="Our youngest crowd of the year, and some of the best questions."),
+    ]),
+    ("04", "April", None, [
+        dict(t="Connected Hub at Oracle Edge", where="", w="Oracle", st="", ev=True, link="project-oracle-connected-hub",
+             d="Oracle's utilities team demoed our multi-platform Connected Hub AR app in the industry solutions showcase. Built by Ines and Kelly."),
+        dict(t="Navarro Early College High School", where="Austin, TX", w="EcoRise · E4 Youth", st="TX", ev=True,
+             d="Sparking curiosity about clean energy careers with Central Texas students."),
+        dict(t="In the Lonestar Journal", where="Austin, TX", w="Texas School for the Deaf", st="TX",
+             d="The school's journal featured the EVs for Schools workshop and its immersive side."),
+    ]),
+    ("05", "May", None, [
+        dict(t="ETS26 innovation showcase", where="San Antonio, TX", w="Zpryme · Austin Energy", st="TX", ev=True, link="project-sustainaball",
+             d="Ines presented her photogrammetry work with Froliq on stage. Attendees played Sustainaball, our AR soccer game, and the whole remote team finally met in person. Jason moderated the digital twin panel with VIA, Esri and NYPA."),
+        dict(t="Urban League Industry STEM Day", where="Pennsylvania", w="PECO", st="PA", ev=True,
+             d="Students tried the EV, bucket truck and wind apps with PECO's workforce development team."),
+        dict(t="Bring Your Kid to Work Day", where="Baltimore, MD", w="BGE", st="MD", ev=True,
+             d="Kids got to be a drone pilot, an EV driver and a line worker for a day."),
+        dict(t="Rockville Science Day", where="Rockville, MD", w="Pepco", st="MD", ev=True,
+             d="The 35th annual science day, with our STEM and utility career simulations."),
+        dict(t="Austin Youth Climate Council", where="Austin, TX", w="EcoRise · Austin Energy", st="TX", ev=True,
+             d="Sustainability, electrification and career pathways for a year-long cohort of high school leaders."),
+    ]),
+    ("06", "June", None, [
+        dict(t="Sustainaball at the AWE Playground", where="AWE USA 2026, Long Beach, CA", w="Austin Energy", st="CA", ev=True, link="project-sustainaball",
+             d="Our first time on the AWE Playground, at Playground 16, June 15 to 18. Sustainaball is the soccer game Ines and Kelly built with Austin Energy: your body is the controller, you score the sustainaballs and dodge the carbon-heavy unsustainaballs. Mark brought it into the real world."),
+        dict(t="EcoRise interns at Austin Energy HQ", where="Austin, TX", w="EcoRise · Austin Energy · E4 Youth", st="TX", ev=True,
+             d="Career visibility for the summer's green career interns."),
+        dict(t="Green Career interns at CPS Energy", where="San Antonio, TX", w="EcoRise · CPS Energy", st="TX", ev=True,
+             d="Twenty interns explored sustainable energy systems in VR."),
+        dict(t="Sophomore Externship Experience", where="Baltimore, MD", w="BGE", st="MD", ev=True,
+             d="Immersive career learning for BGE's SEE students at headquarters."),
+    ]),
+    ("07", "July", None, [
+        dict(t="Shawnee Clean Energy Event", where="Anna, IL", w="Ameren Illinois · SEEL", st="IL", ev=True,
+             d="Kids in a bucket truck, families playing Energy Bingo, and first-time VR users learning how power reaches their homes."),
+        dict(t="A Chance In Life", where="Staten Island, NY", w="Willdan Clean Energy Academy · LIFE3 · EEDC", st="NY", ev=True,
+             d="Training staff and students on VR HVAC, drone and weatherization applications."),
+        dict(t="High School Career Academy", where="Baltimore, MD", w="BGE", st="MD", ev=True,
+             d="Utility career apps for students learning the trades from industry professionals."),
+        dict(t="Youth Code Camp", where="Huston-Tillotson University, Austin, TX", w="Austin Energy EVs for Schools · E4 Youth", st="TX", ev=True,
+             d="A summer tradition with the EVs for Schools team."),
+        dict(t="Next Gen Academy", where="Austin, TX", w="Boys &amp; Girls Clubs of the Austin Area · Austin Energy", st="TX", ev=True,
+             d="Career paths in EVs, clean tech and utilities."),
+        dict(t="National Intern Day", where="San Antonio, TX", w="CPS Energy · E4 Youth", st="TX", ev=True,
+             d="Utility training, STEM and career exploration apps with CPS Energy's interns."),
+    ]),
+    ("08", "August", None, [
+        dict(t="Pepco STEM Academy", where="Washington, D.C.", w="Pepco · Exelon Foundation · E4 Youth", st="DC", ev=True,
+             d="One hundred high school students ran utility career simulations and energy games."),
+        dict(t="ACE-Celerate", where="New Jersey", w="Atlantic City Electric · E4 Youth", st="NJ", ev=True, link="news-ace-celerate",
+             d="Two hundred high school students learned about careers in the utility industry."),
+        dict(t="VR for Austin ISD STEM teachers", where="Austin, TX", w="EcoRise · Austin ISD", st="TX", ev=True, link="news-austin-isd-ecorise",
+             d="Teachers got access to VR apps for career exploration in utilities and clean energy."),
+        dict(t="HVAC graduates train in simulation", where="New York", w="Willdan Clean Energy Academy · A Chance In Life", st="NY", ev=True, link="news-clean-energy-academy",
+             d="Graduates of a 30-hour HVAC Systems course used simulation training to make the skills stick."),
+    ]),
+    ("09", "September", None, [
+        dict(t="A PortalCam joins the kit", where="", w="XGRIDS", st="",
+             d="Ines and Kelly started testing the PortalCam. Scans that used to take days now take minutes."),
+        dict(t="Scanning a nuclear power plant", where="", w="", st="",
+             d="Then the PortalCam went to work. Ines scanned a working nuclear power plant in 3D, from the cooling tower to the control room."),
+        dict(t="Pathways to Power at NY Climate Week", where="New York, NY", w="Clean Energy Academy", st="NY", ev=True,
+             d="Our latest interactive training, demoed at an event all about the clean energy workforce."),
+    ]),
+    ("10", "October", None, [
+        dict(t="Future Forward: Clean Energy Careers Showcase", where="University of Central Florida", w="AESP · Julius", st="FL", ev=True,
+             d="Solar installation, EV driving, drone and weatherization apps for Florida's future energy leaders."),
+        dict(t="Solar modules for Florida Clean Energy Pathways", where="Online", w="AESP · Julius", st="", ev=True, link="project-solar-installer-training",
+             d="We presented our web-based solar installation modules to trainees and heard their questions and career plans."),
+        dict(t="Maryland Business Roundtable Industry Day", where="Maryland", w="Pepco · BGE", st="MD", ev=True,
+             d="Flying drones, driving EVs and clearing branches off power lines."),
+        dict(t="Pepco Design Challenge", where="H.D. Woodson High School, Washington, D.C.", w="Pepco", st="DC", ev=True,
+             d="Careers in Energy Week: students met Pepco employees, took on a design challenge and tried several utility VR experiences."),
+        dict(t="Austin Forum on Technology &amp; Society", where="Austin Energy HQ, Austin, TX", w="Austin Energy · E4 Youth", st="TX", ev=True,
+             d="Our latest VR training and clean energy demos for a crowd of the tech-expert and the tech-curious."),
+        dict(t="Career fair at Waubonsee Community College", where="Illinois", w="ComEd", st="IL", ev=True,
+             d="Utility career and energy education apps for students at the fair."),
+    ]),
+    ("11", "November", None, [
+        dict(t="Careers in Energy Week Expo", where="Newark, DE", w="Delmarva Power · Exelon · E4 Youth", st="DE", ev=True,
+             d="Students stepped into real energy roles and saw how STEM powers the grid."),
+        dict(t="GrillsGiving Kids Zone", where="San Antonio, TX", w="CPS Energy · Zpryme", st="TX", ev=True,
+             d="We helped sponsor and run the Kids Zone at CPS Energy's BBQ fundraiser for families who need help with their energy bills."),
+        dict(t="Core 4", where="San Antonio, TX", w="Zpryme", st="TX", ev=True,
+             d="Energy career apps for San Antonio students."),
+        dict(t="Austin FC × Austin Energy", where="Austin, TX", w="Austin FC · Austin Energy · Boys &amp; Girls Clubs", st="TX", ev=True,
+             d="Electrification, sustainable building design and energy careers, in VR, for Austin students."),
+        dict(t="A new frlq.co", where="Online", w="", st="", link="work",
+             d="The site was rebuilt from scratch, and two training apps now run right in the browser: Solar Installer Training and Weatherization Training."),
+    ]),
+    ("12", "December", None, [
+        dict(t="Clean Energy Academy, Fall 2026 graduates", where="New York", w="Willdan Clean Energy Academy", st="NY",
+             d="We closed the year cheering on the newest class. The academy has graduated more than 1,800 people since 2020, and we're proud to keep supporting it."),
+    ]),
+]
+
+Y26_BUILT = [
+    ("sustainaball", "work", "sustainaball.jpg", "Sustainaball", "AR soccer about sustainability, made with Austin Energy. Played at ETS26 and the AWE Playground."),
+    ("oracle-connected-hub", "featured", "oracle.jpg", "Connected Hub", "Our multi-platform AR app, shown by Oracle's utilities team at Oracle Edge."),
+    ("solar-installer-training", "featured", "solar-installer.jpg", "Solar Installer Training", "Solar installation modules that run in a browser, no headset needed."),
+    ("weatherization-training", "featured", "weatherization.jpg", "Weatherization Training", "Weatherization practice on the web, used with clean energy trainees."),
+]
+
+Y26_LOGOS = ["austin-energy.png", "cps.png", "bge.png", "pepco.png", "comed.png", "peco.png", "ace.png",
+             "delmarva.png", "ameren.png", "oracle.png", "vistra.png", "willdan.png", "austin-fc.png", "e4.png"]
+
+CSS += r"""
+.y26-hero{padding:84px 0 20px;position:relative;overflow:hidden}
+.y26-hero .y26-h1{font-size:clamp(46px,8vw,104px);line-height:.95;margin:0 0 22px;letter-spacing:-.03em}
+.y26-hero .y26-h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.y26-hero .lede{font-size:20px;max-width:640px;color:var(--body)}
+.y26-quote{margin:34px 0 0;padding:4px 0 4px 20px;border-left:3px solid var(--purple);max-width:560px}
+.y26-quote p{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:22px;line-height:1.3;color:var(--ink);margin:0 0 6px}
+.y26-quote cite{font-style:normal;font-size:14px;color:var(--muted)}
+.y26-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+.y26-jump a{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--card);padding:7px 13px;border-radius:999px}
+.y26-jump a:hover{border-color:var(--purple)}
+.y26-month{display:grid;grid-template-columns:220px 1fr;gap:40px;padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:90px}
+.y26-when{position:sticky;top:96px;align-self:start}
+.y26-num{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:76px;line-height:.9;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.y26-when h2{font-size:26px;margin:8px 0 14px}
+.y26-when img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block}
+.y26-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.y26-item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.y26-item h3{font-size:19px;margin:0 0 4px}
+.y26-item h3 a{color:inherit;text-decoration:none}
+.y26-item h3 a:hover{color:var(--purple)}
+.y26-meta{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 8px}
+.y26-meta span{color:var(--muted)}
+.y26-item p.d{margin:0;font-size:15.5px;color:var(--body)}
+.y26-built{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.y26-built a{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
+.y26-built a:hover{border-color:var(--purple)}
+.y26-built img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.y26-built div{padding:14px 16px 18px}
+.y26-built b{display:block;color:var(--ink);font-size:16.5px;margin-bottom:4px}
+.y26-built span{font-size:14px;color:var(--body)}
+.y26-crew{max-width:720px}
+@media (max-width:820px){
+  .y26-month{grid-template-columns:1fr;gap:18px;padding:32px 0}
+  .y26-when{position:static;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:end}
+  .y26-when img{grid-column:1/-1;aspect-ratio:16/9}
+  .y26-when h2{margin:0 0 6px}
+  .y26-num{font-size:54px}
+  .y26-built{grid-template-columns:1fr 1fr}
+}
+"""
+
+
+# Event photos from Jason's / the team's public LinkedIn posts, cropped into assets/y26/.
+Y26_PHOTOS = {
+    "01": [("tsd-film.jpg", "From E4 Youth's recap film at Texas School for the Deaf")],
+    "02": [("career-fest.jpg", "Austin Youth Career Fest"), ("ciaa.jpg", "CIAA Tech Summit with BGE"), ("aesp-annual.jpg", "AESP Annual, San Diego")],
+    "03": [("tsd-visit.jpg", "Back at Texas School for the Deaf"), ("comed-expo.jpg", "Pathways to Professions with ComEd"), ("girl-scouts.jpg", "Girl Scouts of Southwest Texas with CPS Energy")],
+    "04": [("tsd-journal.jpg", "In the Lonestar Journal"), ("oracle-edge.jpg", "Connected Hub on the big screen at Oracle Edge")],
+    "05": [("ets-stage.jpg", "Ines on stage at ETS26"), ("rockville.jpg", "Rockville Science Day with Pepco")],
+    "06": [("awe-team.jpg", "The team at Playground 16, AWE USA 2026"), ("awe.jpg", "Sustainaball at the AWE Playground")],
+    "07": [("ameren.jpg", "Shawnee Clean Energy Event with Ameren Illinois")],
+    "08": [("pepco-stem.jpg", "Pepco STEM Academy, Washington, D.C.")],
+    "09": [("portalcam.jpg", "Ines and Kelly with the PortalCam"), ("plant-scan-tower.jpg", "Scanning at a nuclear power plant"),
+           ("plant-control-room.jpg", "Inside the control room"), ("climate-week.jpg", "Pathways to Power at NY Climate Week")],
+    "10": [("ucf.jpg", "Clean Energy Careers Showcase at UCF"), ("woodson.jpg", "Pepco Design Challenge at H.D. Woodson High School")],
+    "11": [("austin-fc.jpg", "Austin FC and Austin Energy with the Boys &amp; Girls Clubs"), ("grillsgiving.jpg", "Kids Zone at CPS Energy's GrillsGiving")],
+    "12": [("cea-grads.jpg", "Clean Energy Academy, Fall 2026 graduation")],
+}
+
+CSS += r"""
+.y26-photos{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(var(--n),1fr)}
+.y26-photos.n1{grid-template-columns:minmax(0,560px)}
+.y26-photos.n4{grid-template-columns:1fr 1fr}
+.y26-photos.n4 img{aspect-ratio:4/3}
+.y26-photos figure{margin:0}
+.y26-photos img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block;background:var(--card-2)}
+.y26-photos.n1 img{aspect-ratio:auto}
+.y26-photos figcaption{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.04em;color:var(--muted);margin-top:7px;line-height:1.45}
+@media (max-width:620px){.y26-photos{grid-template-columns:1fr 1fr}.y26-photos.n1{grid-template-columns:1fr}}
+"""
+
+
+# ---- Our 2026, the story: a tap-through opener above the month-by-month page ----------------
+CSS += r"""
+.fy{position:relative;height:calc(100dvh - 70px);min-height:540px;background:#0f0a1e;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.fy-glow{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 72% 30%,rgba(155,2,255,.36),transparent 70%),radial-gradient(45% 45% at 16% 84%,rgba(32,189,255,.26),transparent 70%);animation:fy-drift 16s ease-in-out infinite alternate;pointer-events:none}
+@keyframes fy-drift{to{transform:translate(4%,-3%) scale(1.08)}}
+.fy-top{position:absolute;top:0;left:0;right:0;z-index:6;padding:12px 16px 0}
+.fy-bars{display:flex;gap:4px}
+.fy-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.fy-bars i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#bb5cff,#4fcbff)}
+.fy-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.fy-tag{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.fy-btns{display:flex;gap:6px}
+.fy-btns button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(15,10,30,.5);color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+.fy-btns button:hover{border-color:#4fcbff;color:#4fcbff}
+.fy-canvas{position:absolute;z-index:3;right:0;top:0;width:54%;height:100%;opacity:0;transition:opacity .5s;cursor:grab;touch-action:none;pointer-events:none}
+.fy-canvas.fy-on{opacity:1;pointer-events:auto}
+.fy-slide{position:absolute;inset:0;z-index:2;display:grid;grid-template-columns:46% 54%;align-items:center;padding:92px 5vw 64px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility .45s}
+.fy-slide.fy-now{opacity:1;visibility:visible}
+.fy-text{pointer-events:auto;max-width:560px}
+.fy-media{position:relative;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.fy-wide{grid-template-columns:1fr;justify-items:center;text-align:center}
+.fy-wide .fy-text{max-width:940px}
+.fy-kick{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:#4fcbff;margin:0 0 16px}
+.fy-h{font-family:"Bricolage Grotesque","Instrument Sans",sans-serif;font-weight:800;font-size:clamp(32px,4.8vw,68px);line-height:1.02;letter-spacing:-.02em;color:#fff;margin:0}
+.fy-h em,.fy-big,.fy-trio b{font-style:normal;background:linear-gradient(115deg,#c77bff 10%,#4fcbff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fy-big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(84px,16vw,220px);line-height:.92;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fy-p{font-size:clamp(16px,1.45vw,20px);color:rgba(255,255,255,.84);margin:18px 0 0;line-height:1.6}
+.fy-p b{color:#fff}
+.fy-note{margin:16px 0 0;font-size:13.5px;color:rgba(255,255,255,.58)}
+.fy-quote{margin:26px auto 0;max-width:620px;font-size:clamp(17px,1.7vw,22px);font-style:italic;color:#fff}
+.fy-quote cite{display:block;margin-top:6px;font-style:normal;font-size:13.5px;color:rgba(255,255,255,.6)}
+.fy-trio{display:flex;gap:clamp(18px,5vw,70px);justify-content:center;margin-top:26px;flex-wrap:wrap}
+.fy-trio b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(54px,8.5vw,120px);line-height:1;font-variant-numeric:tabular-nums}
+.fy-trio span{display:block;max-width:210px;margin:8px auto 0;font-size:14.5px;color:rgba(255,255,255,.8);line-height:1.4}
+.fy-badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.fy-badges span{border:1px solid rgba(187,92,255,.7);border-radius:12px;padding:11px 16px;text-align:left;font-size:13.5px;line-height:1.35;color:rgba(255,255,255,.78);background:rgba(155,2,255,.1)}
+.fy-badges b{display:block;color:#fff;font-family:"Bricolage Grotesque",sans-serif;font-size:17px}
+.fy-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.fy-chips button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:8px 18px;font-size:14px;cursor:pointer;font-family:inherit}
+.fy-chips button:hover{background:linear-gradient(115deg,#9b02ff,#20bdff);border-color:transparent}
+.fy-go{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.fy-wide .fy-go{justify-content:center}
+.fy-line{display:inline-block;padding:11px 21px;border-radius:999px;border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:600;font-size:15px;text-decoration:none;background:transparent;cursor:pointer;font-family:inherit}
+.fy-line:hover{border-color:#4fcbff;color:#4fcbff}
+.fy-bot{display:flex;align-items:flex-end;gap:10px;margin-top:24px}
+.fy-bot img{width:44px;height:auto;flex:none;animation:fy-float 3.4s ease-in-out infinite}
+@keyframes fy-float{50%{transform:translateY(-7px)}}
+.fy-bot span{background:#fff;color:#191036;border-radius:16px 16px 16px 4px;padding:10px 15px;font-size:14.5px;line-height:1.45;max-width:340px;text-align:left}
+.fy-wide .fy-bot{justify-content:center}
+.fy-bot.fy-faze img{width:50px}.fy-bot+.fy-bot{margin-top:12px}
+.fy-pols{position:relative;width:min(92%,600px);aspect-ratio:1/1;max-height:100%}
+.fy-pols figure{position:absolute;margin:0;background:#fff;padding:8px 8px 6px;border-radius:4px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.fy-pols img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.fy-pols figure.tall img{aspect-ratio:4/5}
+.fy-pols figcaption{font:600 12px/1.4 "Instrument Sans",sans-serif;color:#191036;text-align:center;padding-top:5px}
+.fy-pols.n1 figure{width:92%;left:4%;top:12%;transform:rotate(-2deg)}
+.fy-pols.n2 figure:nth-child(1){width:70%;left:0;top:4%;transform:rotate(-4deg)}
+.fy-pols.n2 figure:nth-child(2){width:62%;right:0;bottom:4%;transform:rotate(4deg)}
+.fy-pols.n3 figure:nth-child(1){width:54%;left:0;top:0;transform:rotate(-5deg)}
+.fy-pols.n3 figure:nth-child(2){width:48%;right:0;top:7%;transform:rotate(4deg)}
+.fy-pols.n3 figure:nth-child(3){width:52%;left:24%;bottom:0;transform:rotate(-1deg)}
+.fy-pols.n3 figure.tall{width:38%;left:6%}
+.fy-now .fy-pols figure{animation:fy-pop .8s cubic-bezier(.2,.9,.3,1.2) both}
+.fy-now .fy-pols figure:nth-child(2){animation-delay:.18s}.fy-now .fy-pols figure:nth-child(3){animation-delay:.36s}
+@keyframes fy-pop{from{opacity:0;scale:.82;translate:0 40px}}
+.fy-strip{display:flex;justify-content:center;gap:16px;margin:0 0 20px}
+.fy-strip figure{margin:0;background:#fff;padding:6px 6px 4px;border-radius:3px;box-shadow:0 14px 26px rgba(0,0,0,.5);transform:rotate(-2.5deg)}
+.fy-strip figure:nth-child(2){transform:rotate(2deg) translateY(8px)}
+.fy-strip img{display:block;height:clamp(90px,17vh,160px);width:auto;max-width:34vw;object-fit:cover}
+.fy-strip figcaption{font:600 11.5px/1.5 "Instrument Sans",sans-serif;color:#191036;text-align:center;padding-top:3px}
+.fy-poster img{display:block;max-width:96%;max-height:78%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
+.fy-3d .fy-poster{visibility:hidden}
+.fy-poster img.fy-shot{border-radius:14px;max-width:80%;filter:none;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.fy-pols.n1 figure.tall{width:70%;left:15%;top:3%}
+.fy-apps{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(94%,620px)}
+.fy-apps a{pointer-events:auto;display:block;border-radius:14px;overflow:hidden;background:#191131;border:1px solid rgba(255,255,255,.16);color:#fff;text-decoration:none;box-shadow:0 22px 50px rgba(0,0,0,.5)}
+.fy-apps a:hover{border-color:#4fcbff}
+.fy-apps img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.fy-apps b{display:block;padding:11px 14px 2px;font-family:"Bricolage Grotesque",sans-serif;font-size:17px}
+.fy-apps span{display:block;padding:0 14px 13px;font-size:13px;color:#4fcbff}
+.fy-faces{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:28px}
+.fy-faces figure{margin:0;width:96px}
+.fy-faces img,.fy-faces .av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #bb5cff;display:block;margin:0 auto}
+.fy-faces figcaption{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:6px;line-height:1.3}
+.fy-now .fy-text>*{animation:fy-up .7s ease both}
+.fy-now .fy-text>*:nth-child(2){animation-delay:.12s}.fy-now .fy-text>*:nth-child(3){animation-delay:.26s}
+.fy-now .fy-text>*:nth-child(4){animation-delay:.4s}.fy-now .fy-text>*:nth-child(5){animation-delay:.54s}
+@keyframes fy-up{from{opacity:0;transform:translateY(28px)}}
+.fy-hint{position:absolute;z-index:4;right:27%;bottom:46px;transform:translateX(50%);font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 14px;white-space:nowrap;display:none;pointer-events:none}
+.fy-canvas.fy-on~.fy-hint{display:block}
+.fy-zoom{position:absolute;z-index:5;right:22px;bottom:70px;display:none;flex-direction:column;gap:8px}
+.fy-canvas.fy-on~.fy-zoom{display:flex}
+.fy-zoom button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(15,10,30,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer;font-family:inherit}
+.fy-zoom button:hover{border-color:#4fcbff;color:#4fcbff}
+.fy.fy-lock{touch-action:none}
+.fy-tap.fy-tap-end{pointer-events:auto;cursor:pointer;left:50%;right:auto;transform:translateX(-50%);background:#fff;color:#191036;font-weight:700;padding:11px 20px;border-radius:999px;bottom:12px;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.35);width:auto}
+.fy-tap.fy-tap-end::after{content:" \2193"}
+.fy-tap{position:absolute;z-index:5;bottom:18px;left:0;right:0;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);pointer-events:none}
+@media(max-width:820px){
+ .fy-slide{grid-template-columns:1fr;grid-template-rows:42% 1fr;align-items:start;padding:80px 20px 50px}
+ .fy-slide .fy-media{order:-1}
+ .fy-slide[data-bot]:not(.fy-wide) .fy-text{grid-row:2}
+ .fy-wide{grid-template-rows:1fr;align-items:center}
+ .fy-canvas{width:100%;height:42%;top:56px}
+ .fy-canvas.fy-on~.fy-hint{display:none}
+ .fy-zoom{right:10px;bottom:auto;top:calc(42% - 40px)}
+ .fy-pols{height:100%;width:auto;max-width:100%}
+ .fy-p{font-size:15px;line-height:1.5;margin-top:12px}
+ .fy-bot{margin-top:14px}.fy-bot span{font-size:13px;padding:8px 12px}.fy-bot img{width:34px}
+ .fy-badges{gap:7px;margin-top:16px}.fy-badges span{padding:8px 11px;font-size:12px}.fy-badges b{font-size:14.5px}
+ .fy-strip img{height:74px}.fy-strip{margin-bottom:12px}
+ .fy-faces{gap:8px;margin-top:16px}.fy-faces figure{width:74px}.fy-faces img,.fy-faces .av{width:58px;height:58px}.fy-faces figcaption{font-size:11px}
+ .fy-trio{gap:14px 22px;margin-top:16px}.fy-trio span{font-size:13px;max-width:150px}
+ .fy-quote{margin-top:16px}
+ .fy-apps{width:100%;gap:8px}.fy-apps b{font-size:14px;padding:8px 10px 1px}.fy-apps span{padding:0 10px 9px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.fy *{animation:none!important}}
+"""
+
+FY_JS = r"""
+(function(){
+var stage = document.querySelector('.fy'); if (!stage) return;
+var slides = [].slice.call(stage.querySelectorAll('.fy-slide'));
+var barsBox = stage.querySelector('.fy-bars');
+barsBox.innerHTML = slides.map(function(){ return '<i><b></b></i>'; }).join('');
+var bars = [].slice.call(barsBox.children);
+var canvas = stage.querySelector('.fy-canvas');
+var splatC = stage.querySelector('.fy-splatc'), splat = null, splatAsked = false;
+var tap = stage.querySelector('.fy-tap');
+var DUR = 10000, at = -1, spent = 0, last = 0, held = false, paused = false, inView = true, stay = false, bot = null;
+
+function fit(){ var top = stage.offsetTop; if (top < 200) stage.style.height = Math.max(540, innerHeight - top) + 'px'; }
+fit(); addEventListener('resize', fit);
+
+function count(el){
+  var n = parseInt(el.dataset.n, 10), suf = el.dataset.suf || '', t0 = performance.now();
+  (function step(t){ var p = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(n * e).toLocaleString('en-US') + suf; if (p < 1) requestAnimationFrame(step); })(t0);
+}
+var cfg = window.FY_3D || {src: {}, faces: {}};
+function guide(){
+  if (bot || !window.FroliqStage) return bot;
+  try {
+    var src = {}, k;
+    for (k in cfg.src) src[k] = cfg.src[k];
+    for (k in (cfg.b64 || {})) { var s = atob(cfg.b64[k]), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); src[k] = a.buffer; }
+    cfg.all = src;
+    bot = window.FroliqStage(canvas, src, cfg.faces, function(ready){
+      canvas.classList.toggle('fy-on', ready);
+      if (slides[at]) slides[at].classList.toggle('fy-3d', ready);
+    });
+  } catch (e) { bot = null; }
+  return bot;
+}
+function scan(s){
+  if (splat || splatAsked || !cfg.splatJs) return;
+  splatAsked = true;
+  var el = document.createElement('script'); el.src = cfg.splatJs;
+  el.onload = function(){
+    try { splat = window.FroliqSplat(splatC, cfg.splat, function(ok){
+      if (!ok) return;
+      var now = slides[at];
+      if (now && now.hasAttribute('data-splat')) { splat.show(true); splatC.classList.add('fy-on'); now.classList.add('fy-3d'); }
+    }); } catch (e) { splat = null; }
+  };
+  document.head.appendChild(el);
+}
+function show(n){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === at) return;
+  at = n; spent = 0; stay = false;
+  slides.forEach(function(s, k){ s.classList.toggle('fy-now', k === n); });
+  bars.forEach(function(b, k){ b.firstChild.style.width = k < n ? '100%' : '0'; });
+  var s = slides[n];
+  [].forEach.call(s.querySelectorAll('[data-n]'), count);
+  var name = s.getAttribute('data-bot'), want = !!name && !!guide() && !!cfg.all[name];
+  canvas.classList.remove('fy-on');
+  slides.forEach(function(x){ x.classList.remove('fy-3d'); });
+  if (bot) bot.show(want ? name : null);
+  var sp = s.hasAttribute('data-splat');
+  splatC.classList.remove('fy-on'); if (splat) splat.show(false);
+  if (sp) { scan(s); if (splat && splat.ready) { splat.show(true); splatC.classList.add('fy-on'); s.classList.add('fy-3d'); } }
+  var end = n === slides.length - 1;
+  tap.textContent = end ? 'Scroll down for the whole year' : 'Tap to continue';
+  tap.classList.toggle('fy-tap-end', end);
+  stage.classList.toggle('fy-lock', !end);   // until the last card, scrolling turns the cards instead of leaving the story
+}
+function tick(t){
+  var dt = last ? t - last : 0; last = t;
+  if (!held && !paused && !stay && inView && !document.hidden && at < slides.length - 1 && stage.offsetParent) {
+    spent += dt;
+    bars[at].firstChild.style.width = Math.min(100, spent / DUR * 100) + '%';
+    if (spent >= DUR) show(at + 1);
+  }
+  requestAnimationFrame(tick);
+}
+if (window.IntersectionObserver) new IntersectionObserver(function(es){ inView = es[0].isIntersecting; }, {threshold: .6}).observe(stage);
+
+var px = 0, py = 0, moved = false, onCanvas = false;
+stage.addEventListener('pointerdown', function(e){ px = e.clientX; py = e.clientY; moved = false; held = true; onCanvas = e.target === canvas || e.target === splatC; });
+canvas.addEventListener('wheel', function(){ stay = true; }, {passive: true});
+splatC.addEventListener('wheel', function(){ stay = true; }, {passive: true});
+stage.addEventListener('pointermove', function(e){ if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 10) { moved = true; if (held && onCanvas) stay = true; } });
+addEventListener('pointerup', function(e){
+  if (!held) return; held = false;
+  var dx = e.clientX - px, dy = e.clientY - py;
+  if (!onCanvas && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) show(at + (dx < 0 ? 1 : -1));
+  else if (!onCanvas && e.pointerType === 'touch' && stage.classList.contains('fy-lock') && scrollY < 40
+           && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.4) { moved = true; show(at + (dy < 0 ? 1 : -1)); }
+});
+addEventListener('pointercancel', function(){ held = false; });
+var wheelAt = 0, wheelSum = 0;
+stage.addEventListener('wheel', function(e){
+  if (e.target.classList && e.target.classList.contains('fy-canvas')) return;   // over a model the wheel zooms it
+  if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+  var locked = stage.classList.contains('fy-lock'), back = !locked && e.deltaY < 0 && scrollY <= 0;
+  if (!(locked && scrollY < 40) && !back) return;
+  e.preventDefault();
+  var t = performance.now(); if (t - wheelAt > 700) wheelSum = 0;
+  wheelSum += e.deltaY;
+  if (t - wheelAt > 550 && Math.abs(wheelSum) > 40) { wheelAt = t; var d = wheelSum > 0 ? 1 : -1; wheelSum = 0; show(at + d); }
+}, {passive: false});
+tap.addEventListener('click', function(e){
+  if (!tap.classList.contains('fy-tap-end')) return;
+  e.stopPropagation(); scrollTo({top: stage.getBoundingClientRect().bottom + scrollY - 70, behavior: 'smooth'});
+});
+stage.addEventListener('click', function(e){
+  if (moved || e.target.closest('a,button')) return;
+  var r = stage.getBoundingClientRect();
+  show(at + ((e.clientX - r.left) < r.width * .25 ? -1 : 1));
+});
+addEventListener('keydown', function(e){
+  if (!inView || !stage.offsetParent) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(at + 1); }
+  if (e.key === 'ArrowLeft') show(at - 1);
+});
+stage.querySelector('.fy-pause').addEventListener('click', function(e){ paused = !paused; e.currentTarget.textContent = paused ? '\u25B6' : '\u275A\u275A'; e.currentTarget.setAttribute('aria-label', paused ? 'Play' : 'Pause'); });
+stage.querySelector('.fy-prev').addEventListener('click', function(){ show(at - 1); });
+stage.querySelector('.fy-next').addEventListener('click', function(){ show(at + 1); });
+[].forEach.call(stage.querySelectorAll('.fy-replay'), function(b){ b.addEventListener('click', function(){ show(0); }); });
+[].forEach.call(stage.querySelectorAll('[data-act]'), function(b){ b.addEventListener('click', function(){ stay = true; if (splatC.classList.contains('fy-on')) { if (splat) splat.act(b.dataset.act); } else if (bot) bot.act(b.dataset.act); }); });
+show(0); requestAnimationFrame(tick);
+})();
+"""
+
+
+def _y26_story(inline, n_events, n_states, n_partners):
+    P = lambda f: img_src("y26", f, inline)
+
+    def bot(line, who="bot"):
+        return f'<div class="fy-bot fy-{who}"><img src="{P(who + ".png")}" alt=""><span>{line}</span></div>'
+
+    def say(line):
+        return f'<div class="fy-bot"><span>{line}</span></div>'
+
+    def pols(*shots):
+        figs = "".join(f'<figure{" class=tall" if tall else ""}><img src="{P(f)}" alt="{cap}"><figcaption>{cap}</figcaption></figure>'
+                       for f, cap, tall in shots)
+        return f'<div class="fy-media"><div class="fy-pols n{len(shots)}">{figs}</div></div>'
+
+    def strip(*shots):
+        return '<div class="fy-strip">' + "".join(
+            f'<figure><img src="{P(f)}" alt="{cap}"><figcaption>{cap}</figcaption></figure>' for f, cap in shots) + '</div>'
+
+    apps = "".join(
+        f'<a href="{href("project-" + slug, inline)}"><img src="{img_src(folder, fname, inline)}" alt="{title}">'
+        f'<b>{title}</b><span>Play it in your browser →</span></a>'
+        for slug, folder, fname, title, _ in Y26_BUILT if slug in ("solar-installer-training", "weatherization-training"))
+    crew = [m for m in TEAM if m["slug"] in ("anthony-cole", "brandon-francis", "benito-ramirez", "ines-said", "kelly-zhang", "mark-ishac")]
+    faces = "".join(f'<figure>{avatar(m, inline)}<figcaption>{m["name"]}</figcaption></figure>' for m in crew)
+    face_files = ["faze-happy.png", "faze-blink.png", "faze-excited.png", "faze-love.png", "faze-cool.png", "faze-surprised.png"]
+    cfg = {"faces": {"assistant": [P(f) for f in face_files], "faze": [P(f) for f in face_files]}}
+    if inline:
+        # the page carries the two small characters itself; the plant and the turbine stay as pictures
+        cfg["src"] = {}
+        cfg["b64"] = {n: base64.b64encode(open(os.path.join(ASSETS, "y26", n + ".glb"), "rb").read()).decode()
+                      for n in ("assistant", "faze")}
+        three = (f'<script>window.FY_3D={json.dumps(cfg)};</script>'
+                 f'<script>{open(os.path.join(ASSETS, "y26", "story3d.js"), encoding="utf-8").read()}</script>')
+    else:
+        cfg["src"] = {n: f"/assets/y26/{n}.glb" for n in ("assistant", "faze", "turbine", "plant")}
+        cfg["splat"] = "/assets/y26/control-room.spz"
+        cfg["splatJs"] = "/assets/y26/splat3d.js"
+        three = f'<script>window.FY_3D={json.dumps(cfg)};</script><script src="/assets/y26/story3d.js"></script>'
+    return f"""
+<section class="fy" aria-label="Our 2026, the story">
+<div class="fy-glow"></div>
+<div class="fy-top"><div class="fy-bars"></div>
+  <div class="fy-ctl"><span class="fy-tag">Froliq · Our 2026</span>
+  <div class="fy-btns"><button class="fy-prev" aria-label="Back">←</button><button class="fy-pause" aria-label="Pause">❚❚</button><button class="fy-replay" aria-label="Start again">↺</button><button class="fy-next" aria-label="Next">→</button></div></div></div>
+<canvas class="fy-canvas"></canvas>
+<canvas class="fy-canvas fy-splatc"></canvas>
+<div class="fy-hint">Drag to turn · scroll or pinch to zoom</div>
+<div class="fy-zoom"><button data-act="zoomin" aria-label="Zoom in">+</button><button data-act="zoomout" aria-label="Zoom out">−</button></div>
+
+<div class="fy-slide fy-now" data-key="cover" data-bot="assistant">
+  <div class="fy-text"><p class="fy-kick">Froliq · Our year together</p>
+  <h1 class="fy-h">Our <em>2026</em>,<br>on the road</h1>
+  <p class="fy-p">Classrooms, career fairs, utility headquarters and a soccer pitch made of light. Tap to step inside the year.</p>
+  {say("Hi! I'm the assistant from our Vistra plant tour. I'll walk you through. Tap anywhere to keep going.")}
+  {bot("And I'm Faze, from our energy mini-games. I'll pop in too.", "faze")}</div>
+</div>
+
+<div class="fy-slide fy-wide" data-key="numbers">
+  <div class="fy-text"><p class="fy-kick">The year in numbers</p>
+  <h2 class="fy-h">Where the <em>headsets</em> went</h2>
+  <div class="fy-trio"><div><b data-n="{n_events}">{n_events}</b><span>events and demo days</span></div>
+  <div><b data-n="{n_states}">{n_states}</b><span>states, plus Washington, D.C.</span></div>
+  <div><b data-n="{n_partners}">{n_partners}</b><span>partners alongside us</span></div></div>
+  <blockquote class="fy-quote">“2026 is all about spreading and amplifying impact!”<cite>Jason Rodriguez, CEO &amp; Co-Founder, in January</cite></blockquote></div>
+</div>
+
+<div class="fy-slide" data-key="vistra" data-bot="assistant">
+  <div class="fy-text"><p class="fy-kick">January · Dallas, TX</p>
+  <h2 class="fy-h">It started at <em>Vistra HQ</em></h2>
+  <p class="fy-p">Our first in-person demo with one of our newest partners. Mark, Ines and Kelly walked Vistra's team through the work in headset.</p>
+  <div class="fy-chips"><button data-act="wave">Wave</button><button data-act="nod">Nod</button><button data-act="face">New face</button><button data-act="spin">Spin</button></div>
+  <p class="fy-note">This is the assistant who guides our Vistra plant tour. Drag to turn.</p></div>
+</div>
+
+<div class="fy-slide" data-key="plant" data-bot="plant">
+  <div class="fy-text"><p class="fy-kick">Vistra · Midlothian, TX</p>
+  <h2 class="fy-h">A power plant you can <em>turn in your hand</em></h2>
+  <p class="fy-p">For the tour, we turned a 3D scan of Vistra's Midlothian combined-cycle plant into a model light enough for a headset. This is the plant, seen from above. Zoom in and look around.</p>
+  <div class="fy-go"><a class="fy-line" href="{href("project-vistra-midlothian", inline)}">See the plant tour</a></div></div>
+  <div class="fy-media fy-poster"><img src="{P("plant-poster.png")}" alt="The Midlothian plant model seen from above"></div>
+</div>
+
+<div class="fy-slide" data-key="turbine" data-bot="turbine">
+  <div class="fy-text"><p class="fy-kick">Inside the tour</p>
+  <h2 class="fy-h">Into the <em>gas turbine</em></h2>
+  <p class="fy-p">Almost nobody gets to walk into the gas turbine room, the heart of the whole plant. So we opened it up in VR, cut it in half, and let you look inside.</p>
+  <div class="fy-chips"><button data-act="spin">Spin it</button></div></div>
+  <div class="fy-media fy-poster"><img src="{P("turbine-poster.png")}" alt="The gas turbine model, cut open"></div>
+</div>
+
+<div class="fy-slide" data-key="tsd">
+  <div class="fy-text"><p class="fy-kick">January to April · Austin, TX</p>
+  <h2 class="fy-h">Texas School for the <em>Deaf</em></h2>
+  <p class="fy-p">With Austin Energy's EVs for Schools team. First the middle schoolers, then back in the spring for the high schoolers: EV demos outside, an EV driving simulation and floor soccer inside. E4 Youth made the recap film, and the school's Lonestar Journal wrote about it.</p>
+  {bot("A very bright group of students.", "faze")}</div>
+  {pols(("tsd-visit.jpg", "Back on campus, with the high schoolers", False), ("tsd-film.jpg", "From E4 Youth's recap film", False), ("tsd-journal.jpg", "In the Lonestar Journal", True))}
+</div>
+
+<div class="fy-slide" data-key="spring">
+  <div class="fy-text"><p class="fy-kick">February and March</p>
+  <h2 class="fy-h">San Diego, Baltimore, <em>Romeoville</em></h2>
+  <p class="fy-p">The show floor at AESP Annual. The CIAA Tech Summit with BGE. ComEd's Pathways to Professions expo. And a patch program day with the Girl Scouts and CPS Energy in San Antonio.</p>
+  {bot("Mark brought the beach to the booth in San Diego.")}</div>
+  {pols(("ciaa.jpg", "CIAA Tech Summit, Baltimore", False), ("aesp-annual.jpg", "AESP Annual, San Diego", False), ("comed-expo.jpg", "Romeoville, Illinois", False))}
+</div>
+
+<div class="fy-slide" data-key="oracle">
+  <div class="fy-text"><p class="fy-kick">April</p>
+  <h2 class="fy-h">On show at <em>Oracle Edge</em></h2>
+  <p class="fy-p">Oracle's utilities team demoed our multi-platform Connected Hub AR app in the industry solutions showcase. Built by Ines and Kelly.</p>
+  <div class="fy-go"><a class="fy-line" href="{href("project-oracle-connected-hub", inline)}">See the Connected Hub</a></div></div>
+  {pols(("oracle-edge.jpg", "Connected Hub at Oracle Edge", False))}
+</div>
+
+<div class="fy-slide" data-key="ets">
+  <div class="fy-text"><p class="fy-kick">May · ETS26, San Antonio, TX</p>
+  <h2 class="fy-h">On stage at <em>ETS</em></h2>
+  <p class="fy-p">Ines presented her photogrammetry work with Froliq on stage. On the floor, attendees played Sustainaball, and the whole remote team finally met in person. Jason moderated the digital twin panel with VIA, Esri and NYPA.</p></div>
+  {pols(("ets-stage.jpg", "Ines on stage at ETS26", True))}
+</div>
+
+<div class="fy-slide" data-key="awe">
+  <div class="fy-text"><p class="fy-kick">June 15 to 18 · Long Beach, CA</p>
+  <h2 class="fy-h">Our first <em>AWE Playground</em></h2>
+  <p class="fy-p">We took Sustainaball to AWE USA 2026, at Playground 16. It is a soccer pitch made of light: your body is the controller, you score the sustainaballs and dodge the carbon-heavy unsustainaballs. Built with Austin Energy by Ines and Kelly. Mark brought it into the real world.</p>
+  <div class="fy-go"><a class="fy-line" href="{href("project-sustainaball", inline)}">See Sustainaball</a></div>
+  {bot("I never dodge a sustainaball.", "faze")}</div>
+  {pols(("awe-team.jpg", "The team at Playground 16", False), ("awe.jpg", "Sustainaball at AWE USA 2026", False))}
+</div>
+
+<div class="fy-slide fy-wide" data-key="summer">
+  <div class="fy-text">{strip(("pepco-stem.jpg", "Pepco STEM Academy"), ("ameren.jpg", "Shawnee Clean Energy Event"))}
+  <p class="fy-kick">June to August</p>
+  <h2 class="fy-h">A summer of <em>first headsets</em></h2>
+  <div class="fy-trio"><div><b data-n="200">200</b><span>high school students at ACE-Celerate with Atlantic City Electric</span></div>
+  <div><b data-n="100">100</b><span>high school students at Pepco STEM Academy in Washington, D.C.</span></div>
+  <div><b data-n="20">20</b><span>green career interns at CPS Energy in San Antonio</span></div></div></div>
+</div>
+
+<div class="fy-slide" data-key="scan">
+  <div class="fy-text"><p class="fy-kick">September</p>
+  <h2 class="fy-h">We scanned a <em>nuclear power plant</em></h2>
+  <p class="fy-p">A PortalCam joined the kit, and scans that used to take days now take minutes. Then it went to work: Ines scanned a working nuclear power plant in 3D, from the cooling tower to the control room.</p></div>
+  {pols(("plant-scan-tower.jpg", "At the cooling tower", True), ("plant-control-room.jpg", "The control room", False), ("portalcam.jpg", "Ines and Kelly with the PortalCam", False))}
+</div>
+
+<div class="fy-slide" data-key="splat" data-splat>
+  <div class="fy-text"><p class="fy-kick">Gaussian splats</p>
+  <h2 class="fy-h">A control room, <em>kept as light</em></h2>
+  <p class="fy-p">This is one of those scans: a real control room, captured in a few minutes of walking and rebuilt from millions of soft points of light. We lifted the ceiling off so you can look in.</p></div>
+  <div class="fy-media fy-poster"><img class="fy-shot" src="{P("plant-control-room.jpg")}" alt="The control room"></div>
+</div>
+
+<div class="fy-slide" data-key="fall">
+  <div class="fy-text"><p class="fy-kick">September to November</p>
+  <h2 class="fy-h">A very busy <em>fall</em></h2>
+  <p class="fy-p">Pathways to Power at New York Climate Week. Solar, EV, drone and weatherization apps at the University of Central Florida. Pepco's Design Challenge at H.D. Woodson High School. Careers in Energy Week with Delmarva Power in Delaware.</p></div>
+  {pols(("ucf.jpg", "University of Central Florida", False), ("woodson.jpg", "H.D. Woodson High School", False), ("climate-week.jpg", "New York Climate Week", False))}
+</div>
+
+<div class="fy-slide" data-key="austinfc">
+  <div class="fy-text"><p class="fy-kick">November · Austin, TX</p>
+  <h2 class="fy-h"><em>Austin FC</em> × Austin Energy</h2>
+  <p class="fy-p">We teamed up with Austin FC, Austin Energy and the Boys &amp; Girls Clubs of the Austin Area to show Austin students electrification, sustainable building design and energy careers in VR.</p>
+  {bot("Soccer and clean energy. My kind of match.", "faze")}</div>
+  {pols(("austin-fc.jpg", "With Austin FC and Austin Energy", False), ("grillsgiving.jpg", "GrillsGiving Kids Zone, San Antonio", False))}
+</div>
+
+<div class="fy-slide" data-key="web">
+  <div class="fy-text"><p class="fy-kick">November · frlq.co</p>
+  <h2 class="fy-h">Training that runs in a <em>browser</em></h2>
+  <p class="fy-p">We rebuilt the site from scratch, and two of our training apps now run right in the browser. No headset needed. Try one.</p></div>
+  <div class="fy-media"><div class="fy-apps">{apps}</div></div>
+</div>
+
+<div class="fy-slide fy-wide" data-key="academy">
+  <div class="fy-text"><p class="fy-kick">December · New York</p>
+  <div class="fy-big" data-n="1800" data-suf="+">1,800+</div>
+  <h2 class="fy-h">Clean Energy Academy <em>graduates</em> since 2020</h2>
+  <p class="fy-p">We closed the year cheering on the Fall 2026 class. And in Texas, we joined EcoRise's Texas Green Careers Academy team, helping reach <b>12,000 students</b> over two years.</p>
+  {bot("Congratulations, class of 2026!", "faze")}</div>
+</div>
+
+<div class="fy-slide fy-wide" data-key="crew">
+  <div class="fy-text"><p class="fy-kick">The crew</p>
+  <h2 class="fy-h">The people who <em>packed the headsets</em></h2>
+  <p class="fy-p">Anthony and Brandon ran demos in almost every city, with Benito on the road beside them. Ines, Kelly and Mark built what students played.</p>
+  <div class="fy-faces">{faces}</div></div>
+</div>
+
+<div class="fy-slide" data-key="end" data-bot="faze">
+  <div class="fy-text"><p class="fy-kick">Thank you</p>
+  <h2 class="fy-h">See you in <em>2027</em></h2>
+  <p class="fy-p">Planning a career day, a community event or a training program? Tell us where, and we'll bring the headsets.</p>
+  <div class="fy-go"><a class="btn btn-grad" href="{contact_href(inline)}">Request a demo</a><button class="fy-line fy-replay">Watch again</button></div>
+  <div class="fy-chips"><button data-act="cheer">Cheer</button><button data-act="talk">Talk</button><button data-act="face">New face</button></div>
+  {say("Scroll down for the whole year, month by month.")}</div>
+</div>
+<div class="fy-tap">Tap to continue</div>
+</section>
+{three}
+<script>{FY_JS}</script>"""
+
+
+def page_year_2026(inline):
+    events = [e for _, _, _, items in Y26 for e in items if e.get("ev")]
+    states = {e["st"] for _, _, _, items in Y26 for e in items if e["st"] and e["st"] != "DC"}
+    partners = set()
+    for _, _, _, items in Y26:
+        for e in items:
+            partners.update(p.strip().replace(" EVs for Schools", "").replace("Willdan ", "") for p in e["w"].split("·")
+                            if p.strip() and p.strip() not in ("Zpryme", "XGRIDS"))
+    jump = "".join(f'<a href="#m{num}">{name[:3]}</a>' for num, name, _, _ in Y26)
+    months = []
+    for num, name, img, items in Y26:
+        pic = (f'<img src="{img_src(img[0], img[1], inline)}" alt="{img[2]}" loading="lazy">' if img else "")
+        lis = []
+        for e in items:
+            title = (f'<a href="{href(e["link"], inline)}">{e["t"]} →</a>' if e.get("link") else e["t"])
+            meta = " <span>·</span> ".join(x for x in (e["where"], e["w"]) if x)
+            lis.append(f'<li class="y26-item"><h3>{title}</h3><p class="y26-meta">{meta}</p><p class="d">{e["d"]}</p></li>')
+        ph = Y26_PHOTOS.get(num, [])
+        shots = (f'<div class="y26-photos n{len(ph)}" style="--n:{len(ph)}">' + "".join(
+            f'<figure><img src="{img_src("y26", f, inline)}" alt="{cap}" loading="lazy"><figcaption>{cap}</figcaption></figure>'
+            for f, cap in ph) + '</div>') if ph else ""
+        months.append(f'<div class="y26-month" id="m{num}"><div class="y26-when"><div class="y26-num">{num}</div>'
+                      f'<h2>{name}</h2>{pic}</div><div><ul class="y26-list">{"".join(lis)}</ul>{shots}</div></div>')
+    built = "".join(
+        f'<a href="{href("project-" + slug, inline)}"><img src="{img_src(folder, fname, inline)}" alt="{title}" loading="lazy">'
+        f'<div><b>{title}</b><span>{blurb}</span></div></a>'
+        for slug, folder, fname, title, blurb in Y26_BUILT)
+    crew = [m for m in TEAM if m["slug"] in ("anthony-cole", "brandon-francis", "benito-ramirez", "ines-said", "kelly-zhang", "mark-ishac")]
+    minis = "".join(
+        f'<a class="member" href="{href("team-" + m["slug"], inline)}">{avatar(m, inline)}'
+        f'<span><b>{m["name"]}</b><span>{m["role"]}</span></span></a>' for m in crew)
+    body = f"""
+{_y26_story(inline, len(events), len(states), len(partners))}
+<header class="y26-hero" id="whole-year"><div class="wrap">
+  <p class="eyebrow">The whole year</p>
+  <h2 class="y26-h1">Month <em>by month</em>.</h2>
+  <p class="lede">Classrooms, career fairs, utility headquarters and a soccer pitch made of light. Here is where the headsets went this year, month by month.</p>
+  <blockquote class="y26-quote"><p>“2026 is all about spreading and amplifying impact!”</p>
+  <cite>Jason Rodriguez, CEO &amp; Co-Founder, in January</cite></blockquote>
+  <div class="stats">
+    <div class="stat"><b>{len(events)}</b><span>events and demo days</span></div>
+    <div class="stat"><b>{len(states)} + D.C.</b><span>states we showed up in</span></div>
+    <div class="stat"><b>{len(partners)}</b><span>partners alongside us</span></div>
+    <div class="stat"><b>2</b><span>training apps now playable on the web</span></div>
+  </div>
+  <div class="y26-jump">{jump}</div>
+</div></header>
+<section style="padding-top:36px"><div class="wrap">{"".join(months)}</div></section>
+<section><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">What traveled with us</p><h2>The work people got their hands on.</h2></div>
+  <div class="y26-built">{built}</div>
+</div></section>
+<section><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">The crew</p><h2>The people who packed the headsets.</h2>
+  <p>Anthony and Brandon ran demos in almost every city on this page, with Benito on the road beside them. Ines, Kelly and Mark built what students played. Our friends at E4 Youth were there for many of these days too, often behind the camera.</p></div>
+  <div class="team-mini y26-crew">{minis}</div>
+</div></section>
+{logo_strip(inline, label="Some of the partners who made 2026", logos=Y26_LOGOS)}
+<section><div class="wrap"><div class="cta"><h2>See you in 2027.</h2>
+  <p>Planning a career day, a community event or a training program? Tell us where, and we'll bring the headsets.</p>
+  <a class="btn btn-grad" href="{contact_href(inline)}">Request a demo</a></div></div></section>"""
+    return shell("Our 2026 | Froliq Year in Review", body, "news", inline,
+                 desc="Froliq's 2026, month by month: VR and AR demo days with utilities, schools and communities across the U.S., AWE Playground, Oracle Edge, and training apps on the web.",
+                 path="year-2026")
+
+
 def all_pages():
     """{page_key: html_fn(inline)} for every page on the site."""
     pages = {
         "index": page_index, "work": page_work,
         "services": page_services, "team": page_team, "news": page_news,
         "about": page_about, "contact": page_contact, "membership": page_membership, "thanks": page_thanks,
+        "year-2026": page_year_2026,
     }
     for p in PROJECTS:
         pages[f"project-{p['slug']}"] = (lambda inline, p=p: page_project(p, inline))
@@ -1286,7 +2015,7 @@ def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, 'assets'))
-    for sub in ('work', 'featured', 'logos', 'news', 'team', 'video'):
+    for sub in ('work', 'featured', 'logos', 'news', 'team', 'video', 'y26'):
         shutil.copytree(os.path.join(ASSETS, sub), os.path.join(OUT, 'assets', sub))
     os.remove(os.path.join(OUT, 'assets', 'news', 'news.json'))
     shutil.copy(os.path.join(ASSETS, 'froliq-logo.svg'), os.path.join(OUT, 'assets'))
