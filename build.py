@@ -1511,6 +1511,13 @@ CSS += r"""
 .fy-zoom button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(15,10,30,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer;font-family:inherit}
 .fy-zoom button:hover{border-color:#4fcbff;color:#4fcbff}
 .fy.fy-lock{touch-action:none}
+.fy-buddy{position:absolute;z-index:4;left:39%;bottom:26px;width:190px;height:270px;opacity:0;transform:translateY(40px);transition:opacity .45s,transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;cursor:pointer;touch-action:none}
+.fy-buddy.fy-in{opacity:1;transform:none;pointer-events:auto}
+.fy-buddy.fy-cover{left:auto;right:40%;bottom:7%;width:260px;height:370px}
+.fy-buddy.fy-walk{animation:fy-walk 3.4s linear both}
+@keyframes fy-walk{from{left:-200px}to{left:39%}}
+@media(max-width:820px){.fy-buddy,.fy-buddy.fy-cover{left:auto;right:4px;bottom:auto;top:calc(56px + 42% - 150px);width:105px;height:150px}
+ @keyframes fy-walk{from{right:100%}to{right:4px}}}
 .fy-tap.fy-tap-end{pointer-events:auto;cursor:pointer;left:50%;right:auto;transform:translateX(-50%);background:#fff;color:#191036;font-weight:700;padding:11px 20px;border-radius:999px;bottom:12px;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.35);width:auto}
 .fy-tap.fy-tap-end::after{content:" \2193"}
 .fy-tap{position:absolute;z-index:5;bottom:18px;left:0;right:0;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);pointer-events:none}
@@ -1583,6 +1590,21 @@ function scan(s){
   };
   document.head.appendChild(el);
 }
+var buddyC = stage.querySelector('.fy-buddy'), buddy = null, buddyReady = false, buddyWant = null, MOVES = ['cheer', 'happy', 'talk', 'secret', 'oops'];
+function faze(move){
+  buddyWant = move;
+  buddyC.className = 'fy-buddy';
+  if (!move || !window.FroliqStage || !cfg.all || !cfg.all.faze) return;
+  if (!buddy) { try { buddy = window.FroliqStage(buddyC, {faze: cfg.all.faze}, cfg.faces, function(ok){ if (ok && !buddyReady) { buddyReady = true; if (buddyWant) faze(buddyWant); } }, true); buddy.show('faze'); } catch (e) { buddy = null; } }
+  if (!buddy || !buddyReady) return;
+  void buddyC.offsetWidth;
+  buddyC.classList.add('fy-in');
+  if (slides[at].getAttribute('data-key') === 'cover') buddyC.classList.add('fy-cover');
+  if (move === 'walk') {
+    buddyC.classList.add('fy-walk'); buddy.act('walk'); buddy.look(1.5, 3200);
+    var here = at; setTimeout(function(){ if (at === here && buddyWant === 'walk') buddy.act('cheer'); }, 3300);
+  } else buddy.act(move);
+}
 function show(n){
   n = Math.max(0, Math.min(slides.length - 1, n));
   if (n === at) return;
@@ -1595,6 +1617,7 @@ function show(n){
   canvas.classList.remove('fy-on');
   slides.forEach(function(x){ x.classList.remove('fy-3d'); });
   if (bot) bot.show(want ? name : null);
+  guide(); faze(s.getAttribute('data-faze'));
   var sp = s.hasAttribute('data-splat');
   splatC.classList.remove('fy-on'); if (splat) splat.show(false);
   if (sp) { scan(s); if (splat && splat.ready) { splat.show(true); splatC.classList.add('fy-on'); s.classList.add('fy-3d'); } }
@@ -1615,7 +1638,7 @@ function tick(t){
 if (window.IntersectionObserver) new IntersectionObserver(function(es){ inView = es[0].isIntersecting; }, {threshold: .6}).observe(stage);
 
 var px = 0, py = 0, moved = false, onCanvas = false;
-stage.addEventListener('pointerdown', function(e){ px = e.clientX; py = e.clientY; moved = false; held = true; onCanvas = e.target === canvas || e.target === splatC; });
+stage.addEventListener('pointerdown', function(e){ px = e.clientX; py = e.clientY; moved = false; held = true; onCanvas = e.target === canvas || e.target === splatC || e.target === buddyC; });
 canvas.addEventListener('wheel', function(){ stay = true; }, {passive: true});
 splatC.addEventListener('wheel', function(){ stay = true; }, {passive: true});
 stage.addEventListener('pointermove', function(e){ if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 10) { moved = true; if (held && onCanvas) stay = true; } });
@@ -1643,6 +1666,7 @@ tap.addEventListener('click', function(e){
   e.stopPropagation(); scrollTo({top: stage.getBoundingClientRect().bottom + scrollY - 70, behavior: 'smooth'});
 });
 stage.addEventListener('click', function(e){
+  if (e.target === buddyC) { if (!moved && buddy) { stay = true; buddy.act(MOVES[Math.floor(Math.random() * MOVES.length)]); buddy.act('face'); } return; }
   if (moved || e.target.closest('a,button')) return;
   var r = stage.getBoundingClientRect();
   show(at + ((e.clientX - r.left) < r.width * .25 ? -1 : 1));
@@ -1666,6 +1690,8 @@ def _y26_story(inline, n_events, n_states, n_partners):
     P = lambda f: img_src("y26", f, inline)
 
     def bot(line, who="bot"):
+        if who == "faze":
+            return f'<div class="fy-bot fy-faze"><span>{line}</span></div>'
         return f'<div class="fy-bot fy-{who}"><img src="{P(who + ".png")}" alt=""><span>{line}</span></div>'
 
     def say(line):
@@ -1708,10 +1734,11 @@ def _y26_story(inline, n_events, n_states, n_partners):
   <div class="fy-btns"><button class="fy-prev" aria-label="Back">←</button><button class="fy-pause" aria-label="Pause">❚❚</button><button class="fy-replay" aria-label="Start again">↺</button><button class="fy-next" aria-label="Next">→</button></div></div></div>
 <canvas class="fy-canvas"></canvas>
 <canvas class="fy-canvas fy-splatc"></canvas>
+<canvas class="fy-buddy" aria-hidden="true"></canvas>
 <div class="fy-hint">Drag to turn · scroll or pinch to zoom</div>
 <div class="fy-zoom"><button data-act="zoomin" aria-label="Zoom in">+</button><button data-act="zoomout" aria-label="Zoom out">−</button></div>
 
-<div class="fy-slide fy-now" data-key="cover" data-bot="assistant">
+<div class="fy-slide fy-now" data-key="cover" data-faze="happy" data-bot="assistant">
   <div class="fy-text"><p class="fy-kick">Froliq · Our year together</p>
   <h1 class="fy-h">Our <em>2026</em>,<br>on the road</h1>
   <p class="fy-p">Classrooms, career fairs, utility headquarters and a soccer pitch made of light. Tap to step inside the year.</p>
@@ -1719,7 +1746,7 @@ def _y26_story(inline, n_events, n_states, n_partners):
   {bot("And I'm Faze, from our energy mini-games. I'll pop in too.", "faze")}</div>
 </div>
 
-<div class="fy-slide fy-wide" data-key="numbers">
+<div class="fy-slide fy-wide" data-key="numbers" data-faze="cheer">
   <div class="fy-text"><p class="fy-kick">The year in numbers</p>
   <h2 class="fy-h">Where the <em>headsets</em> went</h2>
   <div class="fy-trio"><div><b data-n="{n_events}">{n_events}</b><span>events and demo days</span></div>
@@ -1752,7 +1779,7 @@ def _y26_story(inline, n_events, n_states, n_partners):
   <div class="fy-media fy-poster"><img src="{P("turbine-poster.png")}" alt="The gas turbine model, cut open"></div>
 </div>
 
-<div class="fy-slide" data-key="tsd">
+<div class="fy-slide" data-key="tsd" data-faze="happy">
   <div class="fy-text"><p class="fy-kick">January to April · Austin, TX</p>
   <h2 class="fy-h">Texas School for the <em>Deaf</em></h2>
   <p class="fy-p">With Austin Energy's EVs for Schools team. First the middle schoolers, then back in the spring for the high schoolers: EV demos outside, an EV driving simulation and floor soccer inside. E4 Youth made the recap film, and the school's Lonestar Journal wrote about it.</p>
@@ -1760,7 +1787,7 @@ def _y26_story(inline, n_events, n_states, n_partners):
   {pols(("tsd-visit.jpg", "Back on campus, with the high schoolers", False), ("tsd-film.jpg", "From E4 Youth's recap film", False), ("tsd-journal.jpg", "In the Lonestar Journal", True))}
 </div>
 
-<div class="fy-slide" data-key="spring">
+<div class="fy-slide" data-key="spring" data-faze="walk">
   <div class="fy-text"><p class="fy-kick">February and March</p>
   <h2 class="fy-h">San Diego, Baltimore, <em>Romeoville</em></h2>
   <p class="fy-p">The show floor at AESP Annual. The CIAA Tech Summit with BGE. ComEd's Pathways to Professions expo. And a patch program day with the Girl Scouts and CPS Energy in San Antonio.</p>
@@ -1776,14 +1803,14 @@ def _y26_story(inline, n_events, n_states, n_partners):
   {pols(("oracle-edge.jpg", "Connected Hub at Oracle Edge", False))}
 </div>
 
-<div class="fy-slide" data-key="ets">
+<div class="fy-slide" data-key="ets" data-faze="talk">
   <div class="fy-text"><p class="fy-kick">May · ETS26, San Antonio, TX</p>
   <h2 class="fy-h">On stage at <em>ETS</em></h2>
   <p class="fy-p">Ines presented her photogrammetry work with Froliq on stage. On the floor, attendees played Sustainaball, and the whole remote team finally met in person. Jason moderated the digital twin panel with VIA, Esri and NYPA.</p></div>
   {pols(("ets-stage.jpg", "Ines on stage at ETS26", True))}
 </div>
 
-<div class="fy-slide" data-key="awe">
+<div class="fy-slide" data-key="awe" data-faze="cheer">
   <div class="fy-text"><p class="fy-kick">June 15 to 18 · Long Beach, CA</p>
   <h2 class="fy-h">Our first <em>AWE Playground</em></h2>
   <p class="fy-p">We took Sustainaball to AWE USA 2026, at Playground 16. It is a soccer pitch made of light: your body is the controller, you score the sustainaballs and dodge the carbon-heavy unsustainaballs. Built with Austin Energy by Ines and Kelly. Mark brought it into the real world.</p>
@@ -1801,7 +1828,7 @@ def _y26_story(inline, n_events, n_states, n_partners):
   <div><b data-n="20">20</b><span>green career interns at CPS Energy in San Antonio</span></div></div></div>
 </div>
 
-<div class="fy-slide" data-key="scan">
+<div class="fy-slide" data-key="scan" data-faze="secret">
   <div class="fy-text"><p class="fy-kick">September</p>
   <h2 class="fy-h">We scanned a <em>nuclear power plant</em></h2>
   <p class="fy-p">A PortalCam joined the kit, and scans that used to take days now take minutes. Then it went to work: Ines scanned a working nuclear power plant in 3D, from the cooling tower to the control room.</p></div>
@@ -1822,7 +1849,7 @@ def _y26_story(inline, n_events, n_states, n_partners):
   {pols(("ucf.jpg", "University of Central Florida", False), ("woodson.jpg", "H.D. Woodson High School", False), ("climate-week.jpg", "New York Climate Week", False))}
 </div>
 
-<div class="fy-slide" data-key="austinfc">
+<div class="fy-slide" data-key="austinfc" data-faze="cheer">
   <div class="fy-text"><p class="fy-kick">November · Austin, TX</p>
   <h2 class="fy-h"><em>Austin FC</em> × Austin Energy</h2>
   <p class="fy-p">We teamed up with Austin FC, Austin Energy and the Boys &amp; Girls Clubs of the Austin Area to show Austin students electrification, sustainable building design and energy careers in VR.</p>
@@ -1837,7 +1864,7 @@ def _y26_story(inline, n_events, n_states, n_partners):
   <div class="fy-media"><div class="fy-apps">{apps}</div></div>
 </div>
 
-<div class="fy-slide fy-wide" data-key="academy">
+<div class="fy-slide fy-wide" data-key="academy" data-faze="cheer">
   <div class="fy-text"><p class="fy-kick">December · New York</p>
   <div class="fy-big" data-n="1800" data-suf="+">1,800+</div>
   <h2 class="fy-h">Clean Energy Academy <em>graduates</em> since 2020</h2>
@@ -1845,7 +1872,7 @@ def _y26_story(inline, n_events, n_states, n_partners):
   {bot("Congratulations, class of 2026!", "faze")}</div>
 </div>
 
-<div class="fy-slide fy-wide" data-key="crew">
+<div class="fy-slide fy-wide" data-key="crew" data-faze="walk">
   <div class="fy-text"><p class="fy-kick">The crew</p>
   <h2 class="fy-h">The people who <em>packed the headsets</em></h2>
   <p class="fy-p">Anthony and Brandon ran demos in almost every city, with Benito on the road beside them. Ines, Kelly and Mark built what students played.</p>

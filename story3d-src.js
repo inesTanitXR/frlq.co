@@ -15,7 +15,7 @@ const KIND = {
   plant: { face: 0, tilt: 0.55, size: 3.4, sway: 0, spin: 0.1, wide: true, yaw0: -0.45 },
 };
 
-window.FroliqStage = function (canvas, sources, faces, onReady) {
+window.FroliqStage = function (canvas, sources, faces, onReady, quiet) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = SRGBColorSpace;
@@ -88,7 +88,11 @@ window.FroliqStage = function (canvas, sources, faces, onReady) {
     }
     if (name === 'faze') {
       m.mixer = new AnimationMixer(s); m.clips = {};
-      g.animations.forEach((a) => { m.clips[a.name] = m.mixer.clipAction(a); });
+      g.animations.forEach((a) => {
+        // walking stays on the spot: the page moves her, not the clip
+        if (a.name === 'walk') a.tracks.forEach((tr) => { if (/Hips\.position$/.test(tr.name)) for (let i = 0; i < tr.values.length; i += 3) { tr.values[i] = tr.values[0]; tr.values[i + 2] = tr.values[2]; } });
+        m.clips[a.name] = m.mixer.clipAction(a);
+      });
       if (m.clips.idle) m.clips.idle.play();
       m.mixer.addEventListener('finished', (e) => { if (m.clips.idle) { m.clips.idle.reset().fadeIn(0.4).play(); e.action.fadeOut(0.4); } });
       m.faces = (faces.faze || []).map((u) => tex(u, true)); m.faceAt = 0; m.faceT = 0;
@@ -116,13 +120,14 @@ window.FroliqStage = function (canvas, sources, faces, onReady) {
     load(now);
     const m = models[now];
     zoom = zoomTo = 1; tiltAdd = 0;
-    if (m.ready) { yaw = yawTo = m.k.yaw0 == null ? 0.35 : m.k.yaw0; if (now === 'assistant') m.wave = 1; if (m.clips && m.clips.cheer) play(m, 'cheer'); }
+    if (m.ready) { yaw = yawTo = m.k.yaw0 == null ? 0.35 : m.k.yaw0; if (now === 'assistant') m.wave = 1; if (m.clips && m.clips.cheer && !quiet) play(m, 'cheer'); }
     if (onReady) onReady(!!m.ready);
   }
   function play(m, clip) {
     const a = m.clips && m.clips[clip]; if (!a) return;
     Object.values(m.clips).forEach((c) => { if (c !== a) c.fadeOut(0.3); });
-    a.reset().setLoop(clip === 'idle' ? LoopRepeat : LoopOnce, clip === 'idle' ? Infinity : 1).fadeIn(0.3).play();
+    const loop = clip === 'idle' || clip === 'walk';
+    a.reset().setLoop(loop ? LoopRepeat : LoopOnce, loop ? Infinity : 1).fadeIn(0.3).play();
   }
 
   // one finger or the mouse turns (and tips the big models), two fingers or the wheel zoom
@@ -196,6 +201,8 @@ window.FroliqStage = function (canvas, sources, faces, onReady) {
 
   return {
     show,
+    // a walk-on part: face a way for a few seconds, then drift back to the front
+    look(a, ms) { yawTo = a; touched = performance.now() + (ms || 0) - 2500; },
     act(name) {
       const m = now && models[now]; if (!m || !m.ready) return;
       if (name === 'zoomin') { zoomTo = clampZoom(zoomTo * 0.62); touched = performance.now(); return; }
