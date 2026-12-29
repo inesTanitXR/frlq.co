@@ -753,7 +753,7 @@ def shell(title, body, active, inline, desc=DEFAULT_DESC, path="", og_image=OG_I
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{og_image}">{'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' if og_image == OG_IMAGE else ''}
+<meta property="og:image" content="{og_image}">{'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' if og_image == OG_IMAGE or og_image.endswith("share-2026.jpg") else ''}
 <meta name="twitter:card" content="summary_large_image">
 {ld}
 {FONTS}
@@ -1954,7 +1954,7 @@ def page_year_2026(inline):
 <section><div class="wrap"><div class="cta"><h2>See you in 2027.</h2>
   <p>Planning a career day, a community event or a training program? Tell us where, and we'll bring the headsets.</p>
   <a class="btn btn-grad" href="{contact_href(inline)}">Request a demo</a></div></div></section>"""
-    return shell("Our 2026 | Froliq Year in Review", body, "news", inline,
+    return shell("Our 2026 | Froliq Year in Review", body, "news", inline, og_image=f"{SITE_URL}/assets/y26/share-2026.jpg",
                  desc="Froliq's 2026, month by month: VR and AR demo days with utilities, schools and communities across the U.S., AWE Playground, Oracle Edge, and training apps on the web.",
                  path="year-2026")
 
