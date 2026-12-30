@@ -460,9 +460,10 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:
 .fy-buddy{position:absolute;z-index:4;left:39%;bottom:26px;width:190px;height:270px;opacity:0;transform:translateY(40px);transition:opacity .45s,transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;cursor:pointer;touch-action:none}
 .fy-buddy.fy-in{opacity:1;transform:none;pointer-events:auto}
 .fy-buddy.fy-cover{left:auto;right:40%;bottom:7%;width:260px;height:370px}
+.fy-buddy.fy-side{left:4%}
 .fy-buddy.fy-walk{animation:fy-walk 3.4s linear both}
 @keyframes fy-walk{from{left:-200px}to{left:39%}}
-@media(max-width:820px){.fy-buddy,.fy-buddy.fy-cover{left:auto;right:4px;bottom:auto;top:calc(56px + 42% - 150px);width:105px;height:150px}
+@media(max-width:820px){.fy-buddy,.fy-buddy.fy-cover,.fy-buddy.fy-side{left:auto;right:4px;bottom:auto;top:calc(56px + 42% - 150px);width:105px;height:150px}
  @keyframes fy-walk{from{right:100%}to{right:4px}}}
 .fy-tap.fy-tap-end{pointer-events:auto;cursor:pointer;left:50%;right:auto;transform:translateX(-50%);background:#fff;color:#191036;font-weight:700;padding:11px 20px;border-radius:999px;bottom:12px;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.35);width:auto}
 .fy-tap.fy-tap-end::after{content:" \2193"}
@@ -637,7 +638,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:
   <div class="fy-bot fy-faze"><span>Congratulations, class of 2026!</span></div></div>
 </div>
 
-<div class="fy-slide fy-wide" data-key="crew" data-faze="walk">
+<div class="fy-slide fy-wide" data-key="crew" data-faze="happy">
   <div class="fy-text"><p class="fy-kick">The crew</p>
   <h2 class="fy-h">The people who <em>packed the headsets</em></h2>
   <p class="fy-p">Anthony and Brandon ran demos in almost every city, with Benito on the road beside them. Ines, Kelly and Mark built what students played.</p>
@@ -713,6 +714,7 @@ function faze(move){
   void buddyC.offsetWidth;
   buddyC.classList.add('fy-in');
   if (slides[at].getAttribute('data-key') === 'cover') buddyC.classList.add('fy-cover');
+  if (slides[at].classList.contains('fy-wide')) buddyC.classList.add('fy-side');
   if (move === 'walk') {
     buddyC.classList.add('fy-walk'); buddy.act('walk'); buddy.look(1.5, 3200);
     var here = at; setTimeout(function(){ if (at === here && buddyWant === 'walk') buddy.act('cheer'); }, 3300);
